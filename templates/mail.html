@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ServerLog - {{ level }} - {{ app_name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .header {
+            background-color: {{ header_color }};
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .log-level {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .log-details {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .log-message {
+            font-size: 16px;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-left: 4px solid {{ level_color }};
+            border-radius: 3px;
+        }
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .meta-table th {
+            background-color: #f0f0f0;
+            text-align: left;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        .meta-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        .timestamp {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+        }
+        .level-trace { background-color: #4a86e8; color: white; }
+        .level-debug { background-color: #9fc5e8; color: #333; }
+        .level-info { background-color: #6aa84f; color: white; }
+        .level-warn { background-color: #ff9900; color: white; }
+        .level-error { background-color: #cc0000; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 日志告警通知</h1>
+        <div class="timestamp">发送时间: {{ send_time }}</div>
+    </div>
+
+    <div class="log-details">
+        <h2>
+            <span class="log-level level-{{ level|lower }}">{{ level }}</span>
+            应用: {{ app_name }}
+        </h2>
+
+        <div class="log-message">
+            <strong>日志内容:</strong><br>
+            {{ message }}
+        </div>
+
+        {% if meta_data %}
+        <h3>📊 元数据</h3>
+        <table class="meta-table">
+            {% for key, value in meta_data.items() %}
+            <tr>
+                <th>{{ key }}</th>
+                <td>
+                    {% if value is mapping or value is iterable and value is not string %}
+                        <pre>{{ value|tojson(indent=2) }}</pre>
+                    {% else %}
+                        {{ value }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <p>此邮件由 {{ app_name }} 日志系统自动发送，请勿直接回复。</p>
+        <p>发送时间: {{ send_time }} | 环境: {{ app_env }} | 实例: {{ instance_id }}</p>
+    </div>
+</body>
+</html>

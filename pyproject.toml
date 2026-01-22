@@ -1,0 +1,15 @@
+[project]
+name = "serverlog"
+version = "0.1.0"
+description = "异步日志库，支持Alloy/Loki、文件、控制台、邮箱输出"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiohttp>=3.13.3",
+    "aiosmtplib>=5.0.0",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "nest-asyncio>=1.6.0",
+    "pydantic>=2.12.5",
+    "pyyaml>=6.0.3",
+]
