@@ -29,3 +29,26 @@ class ServerLogger(MetaLogger):
         for logger in self.logger:
             if logger.enabled and logger.log_level <= level:
                 await logger.log(message, level)
+
+logger = ServerLogger()
+
+info = logger.info
+debug = logger.debug
+error = logger.error
+warn = logger.warn
+trace = logger.trace
+
+info_sync = logger.info_sync
+debug_sync = logger.debug_sync
+error_sync = logger.error_sync
+warn_sync = logger.warn_sync
+trace_sync = logger.trace_sync
+
+log = logger.log
+log_sync = logger.log_sync
+
+__all__ = [
+    "ServerLogger", "LogLevel", "logger",
+    "info", "debug", "error", "warn", "trace", "log",
+    "info_sync", "debug_sync", "error_sync", "warn_sync", "trace_sync", "log_sync",
+]
