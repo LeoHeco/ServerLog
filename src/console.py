@@ -9,24 +9,24 @@ class ConsoleLogger(MetaLogger):
 
     async def log(self, message: str | dict, level: LogLevel):
 
-        if not self.enabled: return
+        if (not self.enabled) or (level < self.log_level): return None
 
         match self.log_type:
             case LogType.TEXT:
-                template = "{prefix}[{level}] {time} {meta}{postfix}: {message}"
-                prefix = "\033[94m" if self.log_color else ""
-                postfix = "\033[0m" if self.log_color else ""
+                template = "{prefix}[{level}]{postfix} {time} {meta}: {message}"
+                prefix = "\u001b[94m" if self.log_color else ""
+                postfix = "\u001b[0m" if self.log_color else ""
                 match level:
                     case LogLevel.TRACE:
-                        prefix = "\033[1;37;44m" if not self.log_color else ""
+                        prefix = "\u001b[1;37;44m" if self.log_color else ""
                     case LogLevel.DEBUG:
-                        prefix = "\033[1;37;45m" if not self.log_color else ""
+                        prefix = "\u001b[1;37;45m" if self.log_color else ""
                     case LogLevel.INFO:
-                        prefix = "\033[1;37;42m" if not self.log_color else ""
+                        prefix = "\u001b[1;37;42m" if self.log_color else ""
                     case LogLevel.WARN:
-                        prefix = "\033[1;37;43m" if not self.log_color else ""
+                        prefix = "\u001b[1;37;43m" if self.log_color else ""
                     case LogLevel.ERROR:
-                        prefix = "\033[1;37;41m" if not self.log_color else ""
+                        prefix = "\u001b[1;37;41m" if self.log_color else ""
                 message = template.format(
                     prefix=prefix, level=level.name,
                     time=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()) if self.log_time else "",

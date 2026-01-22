@@ -5,7 +5,7 @@ App:
   Time: true
   Meta: ""
   Level: TRACE
-  InstanceId: ""      # 留空则自动生成示例 ID
+  InstanceId: "" # 留空则自动生成示例 ID
 
 Console:
   Enabled: true

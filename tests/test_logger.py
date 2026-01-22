@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 import asyncio
 import sys
+import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 
-async def main():
+async def main() -> bool:
     print("=" * 60)
     print("测试日志库")
     print("=" * 60)
@@ -36,7 +37,7 @@ async def main():
         # 等待日志处理
         await asyncio.sleep(0.5)
 
-        logger.error_sync({"msg": "abc"})
+        logger.trace_sync({"msg": "abc"})
 
         print("\n" + "=" * 60)
         print("🎉 所有测试通过！")
@@ -46,7 +47,6 @@ async def main():
 
     except Exception as e:
         print(f"\n❌ 测试失败: {e}")
-        import traceback
         traceback.print_exc()
         return False
 

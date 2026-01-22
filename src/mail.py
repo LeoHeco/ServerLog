@@ -42,7 +42,7 @@ class EmailLogger(MetaLogger):
 
     async def log(self, message: str | dict, level: LogLevel) -> None:
 
-        if not self.enabled: return
+        if (not self.enabled) or (level < self.log_level): return None
 
         header_color, level_color = self._get_colors(level)
 
@@ -83,3 +83,5 @@ class EmailLogger(MetaLogger):
         await client.login(self.smtp_username, self.smtp_password)
         await client.send_message(msg)
         await client.quit()
+
+        return None

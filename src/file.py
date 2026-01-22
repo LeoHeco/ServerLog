@@ -36,22 +36,28 @@ class FileLogger(MetaLogger):
 
     async def log(self, message: str | dict, level: LogLevel):
 
-        if not self.enabled: return
-
-        if not self._file_handle:
-            return
+        if (not self.enabled) or (level < self.log_level) or (not self._file_handle): return None
 
         match self.log_type:
             case LogType.TEXT:
                 template = "[{level}] {time} {meta}: {message}\n"
 
+                meta_parts = []
+                if self.log_meta:
+                    meta_parts.append(self.log_meta)
+                if self.app_name:
+                    meta_parts.append(self.app_name)
+                if self.app_env:
+                    meta_parts.append(self.app_env)
+                if self.instance_id:
+                    meta_parts.append(self.instance_id)
+                meta = "|".join(meta_parts) if meta_parts else ""
+
                 formatted = template.format(
                     level=level.name,
                     time=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()) if self.log_time else "",
-                    meta=f"{self.log_meta}|{self.app_name}|" +
-                        f"|{self.app_env}|" if self.app_env else "" +
-                        f"|{self.instance_id}|" if self.instance_id else "" ,
-                    message=json.dumps(message, ensure_ascii=False) if isinstance(message, dict) else str(message)
+                    meta=meta,
+                    message=json.dumps(message, ensure_ascii=False) if isinstance(message, dict) else str(message),
                 )
 
                 self._file_handle.write(formatted)

@@ -4,11 +4,11 @@ from enum import Enum, auto, IntEnum
 
 
 class LogLevel(IntEnum):
-    TRACE = auto()
-    DEBUG = auto()
-    INFO  = auto()
-    WARN  = auto()
-    ERROR = auto()
+    TRACE = 10
+    DEBUG = 20
+    INFO  = 30
+    WARN  = 40
+    ERROR = 50
 
 class LogType(Enum):
     TEXT = auto()

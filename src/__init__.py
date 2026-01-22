@@ -27,4 +27,5 @@ class ServerLogger(MetaLogger):
 
     async def log(self, message: str | dict, level: LogLevel):
         for logger in self.logger:
-            await logger.log(message, level)
+            if logger.enabled and logger.log_level <= level:
+                await logger.log(message, level)

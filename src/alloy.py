@@ -13,7 +13,7 @@ class AlloyLogger(MetaLogger):
 
     async def log(self, message: str | dict, level: LogLevel) -> None:
 
-        if not self.enabled: return
+        if (not self.enabled) or (level < self.log_level): return None
 
         timestamp_ns = int(time.time() * 1e9)
 
@@ -65,7 +65,7 @@ class AlloyLogger(MetaLogger):
                     ) as response:
 
                         if response.status in [200, 204]:
-                            return
+                            return None
                         else:
                             error_text = await response.text()
                             print(f"Alloy请求失败 ({response.status}): {error_text}")
