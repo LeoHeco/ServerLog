@@ -4,6 +4,7 @@ import aiosmtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import jinja2
+from pathlib import Path
 
 from .meta import LogLevel, MetaLogger
 
@@ -20,9 +21,9 @@ class EmailLogger(MetaLogger):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        template_dir = "templates"
+        template_dir = Path(__file__).parent.parent / "templates"
         self._template_env = jinja2.Environment(
-            loader=jinja2.FileSystemLoader(template_dir),
+            loader=jinja2.FileSystemLoader(str(template_dir)),
             autoescape=True
         )
         self._template_env.filters['tojson'] = lambda obj: json.dumps(
