@@ -72,18 +72,27 @@ class Config:
 
 
 class ConfigLoader:
-    def __init__(self, config_file: str = "./config.yaml"):
-        self.config_file = config_file
+    def __init__(self, config_file: str = None):
+        if config_file is None:
+            config_file = Path(__file__).parent.parent / "config.yaml"
+        self.config_file = str(Path(config_file).resolve())
         self.config = self.load()
 
-    def load(self) -> Config:
+    def load(self) -> Config:  # 实际应该是 Config 类型
         try:
             with open(self.config_file, 'r', encoding='utf-8') as f:
                 yaml_data = yaml.safe_load(f)
         except FileNotFoundError:
-            raise FileNotFoundError(f"配置文件 {self.config_file} 不存在")
+            raise FileNotFoundError(
+                f"配置文件不存在: {self.config_file}\n"
+                f"请确保文件位于正确位置:\n"
+                f"类文件: {Path(__file__).resolve()}\n"
+                f"期望的配置文件: {self.config_file}"
+            )
         except yaml.YAMLError as e:
             raise ValueError(f"YAML解析错误: {e}")
+        except Exception as e:
+            raise RuntimeError(f"读取配置文件失败: {e}")
 
         return self.__parse_config(yaml_data)
 
