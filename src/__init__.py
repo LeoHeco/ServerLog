@@ -8,12 +8,12 @@ from .meta import MetaLogger, LogLevel
 
 
 class ServerLogger(MetaLogger):
-    inst: Optional['ServerLogger'] = None
+    __inst: Optional['ServerLogger'] = None
 
     def __new__(cls, *args, **kwargs):
-        if cls.inst is None:
-            cls.inst = super().__new__(cls)
-        return cls.inst
+        if cls.__inst is None:
+            cls.__inst = super().__new__(cls)
+        return cls.__inst
 
     def __init__(self, **kw):
         super().__init__(**kw)
@@ -29,6 +29,13 @@ class ServerLogger(MetaLogger):
         for logger in self.logger:
             if logger.enabled and logger.log_level <= level:
                 await logger.log(message, level)
+
+    def set_app_name(self, app_name: str):
+        for logger in self.logger:
+            logger.app_name = app_name
+        self.app_name = app_name
+        self.config.config.app.app_name = app_name
+
 
 logger = ServerLogger()
 
@@ -47,9 +54,11 @@ trace_sync = logger.trace_sync
 log = logger.log
 log_sync = logger.log_sync
 
+set_app_name = logger.set_app_name
+
 __all__ = [
     "ServerLogger", "LogLevel", "logger",
     "info", "debug", "error", "warn", "trace", "log",
     "info_sync", "debug_sync", "error_sync", "warn_sync",
-    "trace_sync", "log_sync",
+    "trace_sync", "log_sync", "set_app_name",
 ]
