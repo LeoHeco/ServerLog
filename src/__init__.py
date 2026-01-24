@@ -24,6 +24,8 @@ class ServerLogger(MetaLogger):
             EmailLogger(**self.config.get_email_config()),
             AlloyLogger(**self.config.get_alloy_config()),
         ]
+        # 由于每个logger的log_level是子log独立控制的，所以这里设置一个全局的log_level开放所有权限
+        self.log_level = LogLevel.TRACE
 
     async def log(self, message: str | dict, level: LogLevel):
         for logger in self.logger:

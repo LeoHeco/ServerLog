@@ -15,7 +15,7 @@ class EmailLogger(MetaLogger):
     smtp_port: int = 465
     smtp_username: str = "haxxorbunny@qq.com"
     smtp_password: str = "REDACTED_SMTP_PASSWORD"
-    use_ssl: bool = True
+    use_tls: bool = True
     default_from: str = "haxxorbunny@qq.com"
     recipients: list[str] = ["chengkelfan@qq.com"]
 
@@ -77,7 +77,7 @@ class EmailLogger(MetaLogger):
         client = aiosmtplib.SMTP(
             hostname=self.smtp_host,
             port=self.smtp_port,
-            use_tls=self.use_ssl
+            use_tls=self.use_tls
         )
 
         await client.connect()

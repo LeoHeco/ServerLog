@@ -49,7 +49,7 @@ class SMTPConfig:
     smtp_port: int = 465
     smtp_username: str = "haxxorbunny@qq.com"
     smtp_password: str = "REDACTED_SMTP_PASSWORD"
-    use_ssl: bool = True
+    use_tls: bool = True
     default_from: str = "haxxorbunny@qq.com"
     recipients: list[str] = field(default_factory=lambda: ["chengkelfan@qq.com"])
 
@@ -151,7 +151,7 @@ class ConfigLoader:
             smtp_port=smtp_data.get('Port', 465),
             smtp_username=smtp_data.get('Username', 'haxxorbunny@qq.com'),
             smtp_password=smtp_data.get('Password', 'REDACTED_SMTP_PASSWORD'),
-            use_ssl=smtp_data.get('SSL', True),
+            use_tls=smtp_data.get('TLS', True),
             default_from=smtp_data.get('DefaultFrom', 'haxxorbunny@qq.com'),
             recipients=smtp_data.get('Recipients', ['chengkelfan@qq.com'])
         )

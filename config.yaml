@@ -34,6 +34,6 @@ SMTP:
   Port: 465
   Username: "haxxorbunny@qq.com"
   Password: "REDACTED_SMTP_PASSWORD"
-  SSL: true
+  TLS: true
   DefaultFrom: "haxxorbunny@qq.com"
   Recipients: ["chengkelfan@qq.com"]
