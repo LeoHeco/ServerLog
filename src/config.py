@@ -72,7 +72,15 @@ class Config:
 
 
 class ConfigLoader:
+    def __new__(cls, *args, **kwargs):
+        if cls.__inst is None:
+            cls.__inst = super().__new__(cls)
+        return cls.__inst
+    
     def __init__(self, config_file: str = None):
+        if hasattr(self, '__init') and self.__init:
+            return
+        self.__init = True
         if config_file is None:
             config_file = Path(__file__).parent.parent / "config.yaml"
         self.config_file = str(Path(config_file).resolve())
