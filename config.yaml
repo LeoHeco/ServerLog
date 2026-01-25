@@ -1,5 +1,5 @@
 App:
-  Name: "Server Log"
+  Name: "ServerLog"
   Env: "dev"
   Type: JSON
   Time: true
