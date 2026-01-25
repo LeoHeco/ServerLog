@@ -41,6 +41,8 @@
             background-color: #f5f5f5;
             border-left: 4px solid {{ level_color }};
             border-radius: 3px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
         }
         .meta-table {
             width: 100%;
@@ -58,7 +60,7 @@
             border: 1px solid #ddd;
         }
         .timestamp {
-            color: #666;
+            color: #eee;
             font-size: 14px;
             margin-bottom: 10px;
         }
@@ -78,44 +80,30 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>📋 日志告警通知</h1>
-        <div class="timestamp">发送时间: {{ send_time }}</div>
+<div class="header">
+    <h1>📋 日志告警通知</h1>
+    <div class="timestamp">发送时间: {{ send_time }}</div>
+</div>
+
+<div class="log-details">
+    <h2>
+        <span class="log-level level-{{ level|lower }}">{{ level }}</span>
+        应用: {{ app_name }}
+    </h2>
+
+    <div class="log-message">
+        <strong>日志内容:</strong><br>
+        {{ message }}
     </div>
 
-    <div class="log-details">
-        <h2>
-            <span class="log-level level-{{ level|lower }}">{{ level }}</span>
-            应用: {{ app_name }}
-        </h2>
+    {{ meta_html }}
 
-        <div class="log-message">
-            <strong>日志内容:</strong><br>
-            {{ message }}
-        </div>
+    {{ location_info }}
+</div>
 
-        {% if meta_data %}
-        <h3>📊 元数据</h3>
-        <table class="meta-table">
-            {% for key, value in meta_data.items() %}
-            <tr>
-                <th>{{ key }}</th>
-                <td>
-                    {% if value is mapping or value is iterable and value is not string %}
-                        <pre>{{ value|tojson(indent=2) }}</pre>
-                    {% else %}
-                        {{ value }}
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </table>
-        {% endif %}
-    </div>
-
-    <div class="footer">
-        <p>此邮件由 {{ app_name }} 日志系统自动发送，请勿直接回复。</p>
-        <p>发送时间: {{ send_time }} | 环境: {{ app_env }} | 实例: {{ instance_id }}</p>
-    </div>
+<div class="footer">
+    <p>此邮件由 {{ app_name }} 日志系统自动发送，请勿直接回复。</p>
+    <p>发送时间: {{ send_time }} | 环境: {{ app_env }} | 实例: {{ instance_id }}</p>
+</div>
 </body>
 </html>
