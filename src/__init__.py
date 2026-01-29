@@ -53,6 +53,12 @@ error_sync = logger.error_sync
 warn_sync = logger.warn_sync
 trace_sync = logger.trace_sync
 
+setattr(logger, 'warning', logger.warn)
+setattr(logger, 'warning_sync', logger.warn_sync)
+
+warnning = logger.warning
+warnning_sync = logger.warning_sync
+
 log = logger.log
 log_sync = logger.log_sync
 
@@ -63,4 +69,5 @@ __all__ = [
     "info", "debug", "error", "warn", "trace", "log",
     "info_sync", "debug_sync", "error_sync", "warn_sync",
     "trace_sync", "log_sync", "set_app_name",
+    "warnning", "warnning_sync",
 ]
