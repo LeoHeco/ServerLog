@@ -27,10 +27,10 @@ class ServerLogger(MetaLogger):
         # 由于每个logger的log_level是子log独立控制的，所以这里设置一个全局的log_level开放所有权限
         self.log_level = LogLevel.TRACE
 
-    async def log(self, message: str | dict, level: LogLevel):
+    async def log(self, message: str | dict, level: LogLevel, **kw):
         for logger in self.logger:
             if logger.enabled and logger.log_level <= level:
-                await logger.log(message, level)
+                await logger.log(message, level, **(kw | self.get_caller_info()))
 
     def set_app_name(self, app_name: str):
         for logger in self.logger:

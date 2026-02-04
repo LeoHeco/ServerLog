@@ -11,7 +11,7 @@ class AlloyLogger(MetaLogger):
     retry_times: int = 3
     retry_delay: float = 1.0
 
-    async def log(self, message: str | dict, level: LogLevel) -> None:
+    async def log(self, message: str | dict, level: LogLevel, **kwargs) -> None:
 
         if (not self.enabled) or (level < self.log_level): return None
 
@@ -23,7 +23,7 @@ class AlloyLogger(MetaLogger):
         }
 
         if self.log_type == LogType.JSON:
-            log_data = { "level": level.name, "message": message }
+            log_data = { "level": level.name, "message": message } | kwargs
 
             if self.log_time:
                 log_data["time"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
@@ -38,14 +38,18 @@ class AlloyLogger(MetaLogger):
 
             log_line = json.dumps(log_data, ensure_ascii=False)
         else:
-            template = "[{level}] {time} {meta}: {message}"
+            file = kwargs.get('file', '')
+            line = str(kwargs.get('line', 0))
+            function = kwargs.get('function', '')
+            location = f"({'::'.join([':'.join([file, line]), function])})"
+            template = "[{level}] {time} {meta} {location}: {message}"
             log_line = str(template.format(
                 level.name,
                 time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()) if self.log_time else "",
                 f"{self.log_meta}|{self.app_name}|" +
                 f"|{self.app_env}|" if self.app_env else "" +
                 f"|{self.instance_id}|" if self.instance_id else "" ,
-                message,
+                location, message,
             ))
 
         payload = {

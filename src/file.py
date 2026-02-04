@@ -34,13 +34,18 @@ class FileLogger(MetaLogger):
             print(f"Failed to open log file: {e}")
             self._file_handle = None
 
-    async def log(self, message: str | dict, level: LogLevel):
+    async def log(self, message: str | dict, level: LogLevel, **kwargs):
 
         if (not self.enabled) or (level < self.log_level) or (not self._file_handle): return None
 
         match self.log_type:
             case LogType.TEXT:
-                template = "[{level}] {time} {meta}: {message}\n"
+                file = kwargs.get('file', '')
+                line = str(kwargs.get('line', 0))
+                function = kwargs.get('function', '')
+                location = f"({'::'.join([':'.join([file, line]), function])})"
+
+                template = "[{level}] {time} {meta} {location}: {message}\n"
 
                 meta_parts = []
                 if self.log_meta:
@@ -56,7 +61,7 @@ class FileLogger(MetaLogger):
                 formatted = template.format(
                     level=level.name,
                     time=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()) if self.log_time else "",
-                    meta=meta,
+                    meta=meta, location=location,
                     message=json.dumps(message, ensure_ascii=False) if isinstance(message, dict) else str(message),
                 )
 
@@ -67,7 +72,7 @@ class FileLogger(MetaLogger):
                 log_data = {
                     "level": level.name,
                     "message": message,
-                }
+                } | kwargs
                 if self.log_time:
                     log_data["time"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
                 if self.log_meta:

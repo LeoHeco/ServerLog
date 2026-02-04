@@ -1,4 +1,4 @@
-import asyncio
+import asyncio, os, inspect
 from abc import ABC, abstractmethod
 from enum import Enum, auto, IntEnum
 
@@ -32,7 +32,7 @@ class MetaLogger(ABC):
     instance_id: str    = "default"
 
     @abstractmethod
-    async def log(self, message: str | dict, level: LogLevel):
+    async def log(self, message: str | dict, level: LogLevel, **kwargs):
         pass
 
     async def trace(self, message: str | dict):
@@ -97,3 +97,49 @@ class MetaLogger(ABC):
         if self.log_level > LogLevel.ERROR:
             return None
         return self.log_sync(message, LogLevel.ERROR)
+
+    @staticmethod
+    def get_caller_info() -> dict:
+        """获取调用者信息"""
+        try:
+            stack = inspect.stack()
+
+            skip_functions = {
+                'get_caller_info', 'log', 'info_sync', 'debug_sync',
+                'error_sync', 'warn_sync', 'trace_sync', 'warning_sync',
+                'log_sync', 'error', 'warn', 'info', 'trace', 'debug',
+                '_run', '_run_once', 'run_forever', 'run_until_complete',
+                'run', '_run_until_complete_future', '_run_until_complete_cb',
+            }
+
+            skip_file_keywords = {
+                'asyncio\\', 'asyncio/',
+                'lib\\asyncio\\', 'lib/asyncio/',
+            }
+
+            for frame_info in stack:
+                if frame_info.function in skip_functions:
+                    continue
+
+                filename = frame_info.filename
+                skip = False
+                for keyword in skip_file_keywords:
+                    if keyword in filename:
+                        skip = True
+                        break
+
+                if skip:
+                    continue
+
+                return {
+                    'file': os.path.relpath(filename) if filename else '',
+                    'line': frame_info.lineno,
+                    'function': frame_info.function,
+                }
+        except Exception:
+            pass
+        return {'file': '', 'line': 0, 'function': ''}
+
+    def _get_caller_info(self) -> dict:
+        """向后兼容的别名"""
+        return self.get_caller_info()

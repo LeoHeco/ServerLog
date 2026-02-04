@@ -7,13 +7,17 @@ from .meta import LogLevel, MetaLogger, LogType
 class ConsoleLogger(MetaLogger):
     log_color: bool = True
 
-    async def log(self, message: str | dict, level: LogLevel):
+    async def log(self, message: str | dict, level: LogLevel, **kwargs):
 
         if (not self.enabled) or (level < self.log_level): return None
 
         match self.log_type:
             case LogType.TEXT:
-                template = "{prefix}[{level}]{postfix} {time} {meta}: {message}"
+                file = kwargs.get('file', '')
+                line = str(kwargs.get('line', 0))
+                function = kwargs.get('function', '')
+                location = f"({'::'.join([':'.join([file, line]), function])})"
+                template = "{prefix}[{level}]{postfix} {time} {meta} {location}: {message}"
                 prefix = "\u001b[94m" if self.log_color else ""
                 postfix = "\u001b[0m" if self.log_color else ""
                 match level:
@@ -33,11 +37,11 @@ class ConsoleLogger(MetaLogger):
                     meta=f"{self.log_meta}|{self.app_name}|" +
                     f"{self.app_env}|" if self.app_env else "" +
                     f"{self.instance_id}|" if self.instance_id else "" ,
-                    postfix=postfix, message=message,
+                    postfix=postfix, message=message, location=location
                 )
                 print(message, flush=True)
             case LogType.JSON:
-                message = { "level": level.name, "message": message }
+                message = { "level": level.name, "message": message } | kwargs
                 if self.log_time:
                     message["time"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
                 if self.log_meta:

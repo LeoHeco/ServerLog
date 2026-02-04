@@ -41,7 +41,7 @@ class EmailLogger(MetaLogger):
         }
         return colors.get(level, ("#666666", "#666666"))
 
-    async def log(self, message: str | dict, level: LogLevel) -> None:
+    async def log(self, message: str | dict, level: LogLevel, **kwargs) -> None:
 
         if (not self.enabled) or (level < self.log_level): return None
 
@@ -61,7 +61,7 @@ class EmailLogger(MetaLogger):
             send_time=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()),
             header_color=header_color,
             level_color=level_color,
-            meta_data=meta_data,
+            meta_data=(meta_data | kwargs) if meta_data else kwargs,
             app_env=self.app_env,
             instance_id=self.instance_id,
         )
