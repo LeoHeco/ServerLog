@@ -1,3 +1,6 @@
+import { fileURLToPath } from 'url';
+import path from 'path';
+
 export const LogLevel = {
     TRACE: 10,
     DEBUG: 20,
@@ -46,8 +49,34 @@ export function getCallerInfo() {
             if (skipFunctions.includes(functionName)) continue;
             if (!fileName) continue;
 
+            let filePath = fileName;
+
+            if (fileName.startsWith('file://')) {
+                try {
+                    filePath = fileURLToPath(fileName);
+                } catch (e) {
+                    filePath = fileName;
+                }
+            }
+
+            const cwd = process.cwd();
+            let relativePath;
+
+            try {
+                relativePath = path.relative(cwd, filePath);
+                if (!relativePath || relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+                    relativePath = filePath;
+                } else {
+                    relativePath = './' + relativePath;
+                }
+            } catch (e) {
+                relativePath = filePath;
+            }
+
+            relativePath = relativePath.replace(/\\/g, '/');
+
             caller = {
-                file: fileName.replace(process.cwd() + '/', ''),
+                file: relativePath,
                 line: frame.getLineNumber() || 0,
                 function: functionName || '<anonymous>'
             };
