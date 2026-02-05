@@ -1,0 +1,35 @@
+{
+  "name": "serverlog",
+  "version": "1.0.0",
+  "description": "全禾可生态通用的日志 Sub Module ...",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/test.js",
+    "example": "node example.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lfan-ke/ServerLog.git"
+  },
+  "keywords": [
+    "logging",
+    "logger",
+    "loki",
+    "alloy",
+    "email",
+    "async"
+  ],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Lfan-ke/ServerLog/issues"
+  },
+  "homepage": "https://github.com/Lfan-ke/ServerLog#readme",
+  "dependencies": {
+    "chalk": "^5.6.2",
+    "nodemailer": "^8.0.0",
+    "uuid": "^13.0.0",
+    "yaml": "^2.8.2"
+  }
+}

@@ -2,4 +2,8 @@
 
 全禾可生态通用的日志 Sub Module ...
 
-对应语言的包直接拉取对应的分支即可！
+> npm install chalk nodemailer uuid yaml
+
+> git submodule add -b js git@github.com:Lfan-ke/ServerLog.git logger
+>
+> git submodule update --init --recursive
