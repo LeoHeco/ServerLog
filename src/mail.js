@@ -173,7 +173,6 @@ export class EmailLogger extends MetaLogger {
 
         try {
             await this.transporter.sendMail(mailOptions);
-            console.log(`邮件发送成功: ${levelName} - ${this.appName}`);
         } catch (error) {
             console.error(`Failed to send email:`, error);
         }
