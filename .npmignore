@@ -1,0 +1,7 @@
+src/
+*.mjs
+tests/
+templates/
+config.yaml
+rollup.config.js
+!dist/
