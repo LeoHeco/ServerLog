@@ -21,3 +21,5 @@ export const {
     traceSync,
     logSync
 } = logger;
+
+export default logger;
