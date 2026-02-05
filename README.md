@@ -4,6 +4,12 @@
 
 > npm install chalk nodemailer uuid yaml
 
-> git submodule add -b js git@github.com:Lfan-ke/ServerLog.git logger
+> git submodule add -b nodejs git@github.com:Lfan-ke/ServerLog.git logger
 >
 > git submodule update --init --recursive
+
+```javascript
+// 支持esm和cjs：
+import { logger } from './logger/index.js';
+const { logger } = require('./logger/index.cjs');
+```

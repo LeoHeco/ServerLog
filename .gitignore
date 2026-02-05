@@ -44,6 +44,7 @@ pnpm-lock.yaml
 
 .*
 !.git*
+!.npmignore
 .lock
 *lock.json
 

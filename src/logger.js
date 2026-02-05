@@ -121,6 +121,13 @@ Object.assign(logger, {
     errorSync: logger.errorSync.bind(logger),
 });
 
+export const setAppName = (appName) => logger.setAppName(appName);
+
+export {
+    ServerLogger,
+    logger,
+};
+
 export const {
     info,
     debug,
@@ -136,6 +143,4 @@ export const {
     logSync
 } = logger;
 
-export const setAppName = (appName) => logger.setAppName(appName);
-
-export { ServerLogger, logger };
+export default logger;

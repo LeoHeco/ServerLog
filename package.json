@@ -2,11 +2,27 @@
   "name": "serverlog",
   "version": "1.0.0",
   "description": "全禾可生态通用的日志 Sub Module ...",
-  "main": "index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "scripts": {
-    "test": "node tests/test.js",
-    "example": "node example.js"
+    "build": "rollup -c",
+    "clean": "node -e \"const fs = require('fs'); fs.rmSync('dist', { recursive: true, force: true }); console.log('清理完成')\"",
+    "dev": "rollup -c -w",
+    "test:cjs": "node tests/test-cjs.cjs",
+    "test:esm": "node tests/test-esm.mjs",
+    "pretest": "npm run build",
+    "test": "npm run test:cjs && npm run test:esm"
   },
   "repository": {
     "type": "git",
@@ -31,5 +47,10 @@
     "nodemailer": "^8.0.0",
     "uuid": "^13.0.0",
     "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^29.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "rollup": "^4.57.1"
   }
 }
