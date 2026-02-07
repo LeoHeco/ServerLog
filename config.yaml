@@ -1,6 +1,6 @@
 App:
-  Name: "Server Log"
-  Env: "dev"
+  Name: Server Log
+  Env: dev
   Type: JSON
   Time: true
   Meta: ""
@@ -16,12 +16,12 @@ Console:
 File:
   Enabled: false
   Level: INFO
-  Path: "./logs/server.log"
+  Path: ./logs/server.log
 
 Alloy:
   Enabled: true
   Level: ERROR
-  Url: "http://loki-host:7788/loki/api/v1/push"
+  Url: http://loki-host:7788/loki/api/v1/push
   RetryTimes: 3
   RetryDelay: 1.0
 
@@ -30,10 +30,11 @@ Email:
   Level: ERROR
 
 SMTP:
-  Host: "smtp.qq.com"
+  Host: smtp.qq.com
   Port: 465
-  Username: "haxxorbunny@qq.com"
-  Password: "REDACTED_SMTP_PASSWORD"
-  SSL: true
-  DefaultFrom: "haxxorbunny@qq.com"
-  Recipients: ["chengkelfan@qq.com"]
+  Username: haxxorbunny@qq.com
+  Password: REDACTED_SMTP_PASSWORD
+  TLS: true
+  DefaultFrom: haxxorbunny@qq.com
+  Recipients:
+    - chengkelfan@qq.com
