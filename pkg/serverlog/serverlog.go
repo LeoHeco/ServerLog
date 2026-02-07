@@ -1,12 +1,12 @@
-package serverlog
+package logger
 
 import (
 	"fmt"
 	"sync"
 
-	"serverlog/internal/alloy"
-	"serverlog/internal/config"
-	"serverlog/internal/logger"
+	"logger/internal/alloy"
+	"logger/internal/config"
+	"logger/internal/logger"
 )
 
 type ServerLogger struct {

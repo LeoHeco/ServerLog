@@ -1,8 +1,8 @@
-package serverlog
+package logger
 
 import (
-	"serverlog/internal/config"
-	"serverlog/internal/logger"
+	"logger/internal/config"
+	"logger/internal/logger"
 )
 
 var loggerInstance = GetServerLogger()

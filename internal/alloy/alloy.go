@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"serverlog/internal/logger"
+	"logger/internal/logger"
 )
 
 type AlloyLogger struct {

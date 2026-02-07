@@ -10,11 +10,11 @@
 
 ```go
 import (
-    "serverlog/pkg/serverlog"
+    logger "logger/pkg/serverlog"
 )
 
 func main() {
-    serverlog.SetAppName("My App")
-    serverlog.Info("应用程序启动")
+    logger.SetAppName("My App")
+    logger.Info("应用程序启动")
 }
 ```
