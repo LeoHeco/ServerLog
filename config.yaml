@@ -21,7 +21,7 @@ File:
 Alloy:
   Enabled: true
   Level: ERROR
-  Url: http://loki-host:7788/loki/api/v1/push
+  Url: http://localhost:7788/loki/api/v1/push
   RetryTimes: 3
   RetryDelay: 1.0
 
