@@ -110,6 +110,12 @@ public final class Builder {
         return this;
     }
 
+    /// Appends an [io.github.leoheco.serlog.sink.EchoWingSink] alert sink for `error` and above.
+    public Builder echowingUrl(String url) {
+        cfg.put("echowing_url", url);
+        return this;
+    }
+
     /// The settings as a config tree.
     public Map<String, Object> tree() {
         var out = new LinkedHashMap<>(cfg);

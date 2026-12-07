@@ -35,6 +35,7 @@ class Settings(TypedDict, total=False):
     sinks: Iterable[Sink | Slot | Mapping[str, object]]
     alarms: Mapping[str, alarms.Alarm | Mapping[str, object]]
     watch: float | str
+    echowing_url: str
 
 
 __KEYS = Settings.__required_keys__ | Settings.__optional_keys__
@@ -92,6 +93,10 @@ def plan(cfg: Mapping[str, object], alongside: Iterable[Live]) -> Plan:
     named = {n: a if isinstance(a, alarms.Alarm) else make_alarm(n, a) for n, a in dict(cfg.get("alarms") or {}).items()}  # type: ignore[call-overload]
     default = named.pop("default", None)
     slots = [as_slot(s) for s in cfg.get("sinks") or ()] or [__console()]  # type: ignore[attr-defined]
+    if ew_url := cfg.get("echowing_url"):
+        from .sinks import EchoWing
+
+        slots.append(as_slot(EchoWing(str(ew_url))))
     live = hub.prepare(slots, alongside, named)
     known = hub.known(live)
     for whose, a in (("the default alarm", default), *((f"the alarm of `{x.name}`", x.core.on_fail) for x in live)):

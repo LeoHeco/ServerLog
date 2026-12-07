@@ -69,8 +69,7 @@ pub(super) fn parts(path: &Path) -> (String, String) {
         .into_owned();
     let ext = path
         .extension()
-        .map(|e| e.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|e| e.to_string_lossy().into_owned());
     (stem, ext)
 }
 

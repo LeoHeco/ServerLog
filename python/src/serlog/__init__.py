@@ -28,7 +28,7 @@ from .queues import Full, Queue
 from .record import Record
 from .scope import bind
 from .sink import Entry, FunctionSink, Sink, SlotKeys
-from .sinks import Console, File, Loki, Mail, Memory, Rotate
+from .sinks import Console, EchoWing, EchoWingSink, File, Loki, Mail, Memory, Rotate
 from .slot import Health, Slot, Status
 from .start import Settings, init
 
@@ -40,6 +40,8 @@ __all__ = [
     "ConfigError",
     "Console",
     "Dedupe",
+    "EchoWing",
+    "EchoWingSink",
     "Entry",
     "Exclude",
     "Failure",

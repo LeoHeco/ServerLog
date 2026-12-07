@@ -16,6 +16,7 @@ import io.github.leoheco.serlog.process.Redact;
 import io.github.leoheco.serlog.process.Sample;
 import io.github.leoheco.serlog.process.Sanitise;
 import io.github.leoheco.serlog.sink.ConsoleSink;
+import io.github.leoheco.serlog.sink.EchoWingSink;
 import io.github.leoheco.serlog.sink.FileSink;
 import io.github.leoheco.serlog.sink.LokiSink;
 import io.github.leoheco.serlog.sink.MailSink;
@@ -53,6 +54,17 @@ public final class Kinds {
             return s;
         });
         SINKS.put("mail", Kinds::mail);
+        SINKS.put("echowing", o -> {
+            var s = new EchoWingSink(o.string("url"));
+            o.string("user_id", null).ifPresent(s::userId);
+            o.string("app_id", null).ifPresent(s::appId);
+            o.strings("channels").ifPresent(c -> s.channels(c.toArray(String[]::new)));
+            o.strings("to").ifPresent(t -> s.to(t.toArray(String[]::new)));
+            o.string("urgency", null).ifPresent(s::urgency);
+            o.duration("timeout").ifPresent(s::timeout);
+            o.bool("connect").ifPresent(s::connect);
+            return s;
+        });
         SINKS.put(
                 "memory",
                 o -> new MemorySink(o.integer("size").map(Long::intValue).orElse(1000)));

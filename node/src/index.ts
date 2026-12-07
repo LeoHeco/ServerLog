@@ -87,6 +87,9 @@ export { Entry, type Sink, type SlotOptions } from "./sink.ts";
 export {
   Console,
   type ConsoleOptions,
+  EchoWing,
+  type EchoWingOptions,
+  EchoWingSink,
   File,
   type FileOptions,
   Loki,

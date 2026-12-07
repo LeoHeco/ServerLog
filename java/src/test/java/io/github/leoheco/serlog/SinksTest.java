@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
 import io.github.leoheco.serlog.layout.PatternLayout;
+import io.github.leoheco.serlog.sink.EchoWingSink;
 import io.github.leoheco.serlog.sink.FileSink;
 import io.github.leoheco.serlog.sink.LokiSink;
 import io.github.leoheco.serlog.sink.MailSink;
@@ -333,5 +334,54 @@ class SinksTest {
     @Test
     void theMailTemplateMatchesTheSpec() throws IOException {
         assertEquals(Files.readString(Vectors.SPEC.resolve("mail.html")), MailSink.page());
+    }
+
+    @Test
+    void echowingSendsBatchAndChecksReady() throws Exception {
+        var seen = Collections.synchronizedList(new ArrayList<Seen>());
+        var answers = new ArrayList<Integer>(List.of(200, 200, 503, 400));
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", x -> {
+            var raw = x.getRequestBody().readAllBytes();
+            seen.add(new Seen(
+                    x.getRequestMethod(),
+                    x.getRequestURI().getPath(),
+                    x.getRequestHeaders(),
+                    new String(raw, StandardCharsets.UTF_8)));
+            x.sendResponseHeaders(answers.isEmpty() ? 200 : answers.removeFirst(), -1);
+            x.close();
+        });
+        server.start();
+        try {
+            var base = "http://127.0.0.1:" + server.getAddress().getPort();
+            var ew = new EchoWingSink(base + "/api/v1/notify")
+                    .userId("ops")
+                    .appId("demo")
+                    .channels("mail", "qq")
+                    .connect(true);
+            ew.ready();
+            assertEquals("GET", seen.getLast().method());
+            assertEquals("/health", seen.getLast().path());
+            assertFalse(ew.enabled(Level.WARN, "x"));
+            assertTrue(ew.enabled(Level.ERROR, "x"));
+            assertTrue(ew.enabled(Level.FATAL, "x"));
+
+            var lay = new PatternLayout("{level} {msg}");
+            ew.emitBatch(List.of(
+                    new Entry(LogRecord.of(Level.ERROR, "sync", "disk full"), lay),
+                    new Entry(LogRecord.of(Level.FATAL, "sync", "mirror stalled"), lay)));
+            var post = seen.getLast();
+            assertEquals("/api/v1/notify", post.path());
+            assertEquals(List.of("ops"), post.headers().get("X-userid"));
+            assertEquals(List.of("demo"), post.headers().get("X-appid"));
+            assertTrue(post.body().contains("\"urgency\":\"urgent\""));
+            assertTrue(post.body().contains("ERROR disk full"));
+
+            var e = new Entry(LogRecord.of(Level.ERROR, "t", "boom"), lay);
+            assertThrows(IOException.class, () -> ew.emit(e));
+            assertThrows(SerlogException.Rejected.class, () -> ew.emit(e));
+        } finally {
+            server.stop(0);
+        }
     }
 }

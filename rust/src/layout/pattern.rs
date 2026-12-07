@@ -267,11 +267,7 @@ fn shorten(target: &str, n: usize) -> String {
         if out.join(sep).len() <= n {
             break;
         }
-        out[i] = parts[i]
-            .chars()
-            .next()
-            .map(String::from)
-            .unwrap_or_default();
+        out[i] = parts[i].chars().next().map_or_default(String::from);
     }
     out.join(sep)
 }

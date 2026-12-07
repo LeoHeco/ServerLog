@@ -7,9 +7,16 @@ from ..errors import KindError
 from ..layouts import Layout
 from ..processors import Dedupe, Exclude, Fields, Limit, Match, Redact, Sample, Sanitise, Step
 from ..sink import Sink
-from ..sinks import Console, File, Loki, Mail, Memory
+from ..sinks import Console, EchoWing, File, Loki, Mail, Memory
 
-__sinks: dict[str, Callable[..., Sink]] = {"console": Console, "file": File, "loki": Loki, "mail": Mail, "memory": Memory}
+__sinks: dict[str, Callable[..., Sink]] = {
+    "console": Console,
+    "echowing": EchoWing,
+    "file": File,
+    "loki": Loki,
+    "mail": Mail,
+    "memory": Memory,
+}
 __steps: dict[str, Callable[..., Step]] = {
     "redact": Redact,
     "sanitise": Sanitise,

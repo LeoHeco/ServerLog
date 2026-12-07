@@ -155,6 +155,10 @@ pub fn from_value(tree: Value) -> Result<Builder> {
         out = out.sink(slot_with(entry, &named)?);
     }
     out.named = named.into_iter().collect();
+    #[cfg(feature = "echowing")]
+    if let Some(url) = cfg.str("echowing_url")? {
+        out = out.echowing_url(url);
+    }
     out.watch = cfg.duration("watch")?;
     cfg.finish()?;
     Ok(out)

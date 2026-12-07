@@ -94,6 +94,10 @@
     },
     "watch": {
       "$ref": "#/$defs/duration"
+    },
+    "echowing_url": {
+      "type": "string",
+      "pattern": "^https?://"
     }
   },
   "additionalProperties": false,
@@ -753,6 +757,76 @@
               "size": {
                 "type": "integer",
                 "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "echowing"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "kind": true,
+              "name": true,
+              "level": true,
+              "filter": true,
+              "process": true,
+              "layout": true,
+              "format": true,
+              "pattern": true,
+              "schema": true,
+              "keys": true,
+              "levels": true,
+              "nest": true,
+              "colour": true,
+              "colours": true,
+              "alarm_only": true,
+              "on_fail": true,
+              "queue": true,
+              "batch": true,
+              "wait": true,
+              "full": true,
+              "retries": true,
+              "probe": true,
+              "url": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "user_id": {
+                "type": "string"
+              },
+              "app_id": {
+                "type": "string"
+              },
+              "channels": {
+                "$ref": "#/$defs/names"
+              },
+              "to": {
+                "$ref": "#/$defs/names"
+              },
+              "urgency": {
+                "enum": [
+                  "normal",
+                  "urgent"
+                ]
+              },
+              "timeout": {
+                "$ref": "#/$defs/duration"
+              },
+              "connect": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false

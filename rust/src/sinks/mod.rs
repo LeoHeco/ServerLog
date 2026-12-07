@@ -2,6 +2,8 @@
 
 #[cfg(feature = "console")]
 mod console;
+#[cfg(feature = "echowing")]
+mod echowing;
 #[cfg(feature = "file")]
 mod file;
 #[cfg(feature = "loki")]
@@ -12,6 +14,8 @@ mod memory;
 
 #[cfg(feature = "console")]
 pub use console::Console;
+#[cfg(feature = "echowing")]
+pub use echowing::EchoWing;
 #[cfg(feature = "file")]
 pub use file::{File, Rotate};
 #[cfg(feature = "loki")]

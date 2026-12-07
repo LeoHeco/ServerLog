@@ -16,6 +16,7 @@ import { detect, type Meta, setMeta } from "./meta.ts";
 import { isStep, Redact, type Step } from "./process/index.ts";
 import type { Sink } from "./sink.ts";
 import { Console } from "./sinks/console.ts";
+import { EchoWing } from "./sinks/echowing.ts";
 import { Slot } from "./slot/index.ts";
 import type { Live } from "./slot/live.ts";
 
@@ -34,6 +35,7 @@ export interface Settings {
   sinks?: readonly (Sink | Slot | Readonly<Record<string, unknown>>)[];
   alarms?: Readonly<Record<string, Alarm | Readonly<Record<string, unknown>>>>;
   watch?: number | string;
+  echowingUrl?: string;
 }
 
 const KEYS = new Set([
@@ -50,6 +52,7 @@ const KEYS = new Set([
   "sinks",
   "alarms",
   "watch",
+  "echowingUrl",
 ]);
 const FORMATS = new Set(["text", "json", "logfmt", "pretty"]);
 
@@ -110,7 +113,9 @@ export async function plan(
   const fallback = named.get("default");
   named.delete("default");
   const slots = (cfg.sinks ?? []).map(asSlot);
-  const live = await hub.prepare(slots.length ? slots : [console()], alongside, named);
+  const resolved = slots.length ? slots : [console()];
+  if (cfg.echowingUrl) resolved.push(new Slot(new EchoWing({ url: cfg.echowingUrl })));
+  const live = await hub.prepare(resolved, alongside, named);
   const known = hub.known(live);
   const routes: (readonly [string, unknown])[] = [
     ["the default alarm", fallback],

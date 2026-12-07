@@ -13,6 +13,7 @@ import io.github.leoheco.serlog.config.Config;
 import io.github.leoheco.serlog.process.Processor;
 import io.github.leoheco.serlog.process.Redact;
 import io.github.leoheco.serlog.sink.ConsoleSink;
+import io.github.leoheco.serlog.sink.EchoWingSink;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -38,7 +39,8 @@ public final class Start {
             "redact",
             "sinks",
             "alarms",
-            "watch");
+            "watch",
+            "echowing_url");
     private static final Set<String> FORMATS = Set.of("text", "json", "logfmt", "pretty");
     private static final AtomicBoolean STARTED = new AtomicBoolean();
 
@@ -133,9 +135,12 @@ public final class Start {
                             String.valueOf(n),
                             a instanceof Alarm x ? x : Config.alarm(String.valueOf(n), cast(map(a, "alarms." + n)))));
             var fallback = named.remove("default");
-            var slots =
-                    list(cfg.get("sinks"), "sinks").stream().map(Start::slot).toList();
-            var live = Hub.prepare(slots.isEmpty() ? List.of(console()) : slots, alongside, named);
+            var slots = new ArrayList<>(
+                    list(cfg.get("sinks"), "sinks").stream().map(Start::slot).toList());
+            if (slots.isEmpty()) slots.add(console());
+            if (cfg.get("echowing_url") instanceof String ewUrl && !ewUrl.isBlank())
+                slots.add(Slot.of(new EchoWingSink(ewUrl)));
+            var live = Hub.prepare(slots, alongside, named);
             var known = Hub.known(live);
             var routes = new ArrayList<Map.Entry<String, Object>>();
             if (fallback != null) routes.add(Map.entry("the default alarm", fallback));

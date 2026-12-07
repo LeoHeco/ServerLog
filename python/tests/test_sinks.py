@@ -14,7 +14,7 @@ from typing import ClassVar
 
 import pytest
 
-from serlog import ConfigError, Entry, File, Level, Loki, Mail, Pattern, Record, Rejected
+from serlog import ConfigError, EchoWing, Entry, File, Level, Loki, Mail, Pattern, Record, Rejected
 
 MSG = Pattern("{msg}")
 
@@ -245,3 +245,56 @@ def test_file_claims_its_canonical_path(tmp_path: Path) -> None:
     a = File(tmp_path / "x" / ".." / "same.log").claim()
     b = File(os.path.join(tmp_path, "same.log")).claim()
     assert a == b
+
+
+def test_echowing_sends_batch_and_checks_ready() -> None:
+    seen: list[tuple[str, str, dict[str, str], str]] = []
+    answers: list[int] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            raw = self.rfile.read(int(self.headers["Content-Length"])).decode()
+            seen.append((self.command, self.path, {k.lower(): v for k, v in self.headers.items()}, raw))
+            self.send_response(answers.pop(0) if answers else 200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def do_GET(self) -> None:
+            seen.append((self.command, self.path, dict(self.headers), ""))
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{server.server_port}/api/v1/notify"
+        ew = EchoWing(url, user_id="ops", app_id="demo", channels=["mail", "qq"], connect=True)
+        ew.ready()
+        assert seen[-1][:2] == ("GET", "/health")
+        assert not ew.enabled(Level.WARN, "x") and ew.enabled(Level.ERROR, "x") and ew.enabled(Level.FATAL, "x")
+        lay = Pattern("{level} {msg}")
+        ew.emit_batch(
+            [
+                Entry(Record(level=Level.ERROR, target="sync", msg="disk full"), lay),
+                Entry(Record(level=Level.FATAL, target="sync", msg="mirror stalled"), lay),
+            ]
+        )
+        _, path, headers, raw = seen[-1]
+        assert path == "/api/v1/notify"
+        assert headers["x-userid"] == "ops" and headers["x-appid"] == "demo"
+        body = json.loads(raw)
+        assert body["urgency"] == "urgent"
+        assert body["channels"] == ["mail", "qq"]
+        assert "ERROR disk full" in body["content"]
+        answers.extend([503, 400])
+        e = Entry(Record(level=Level.ERROR, target="t", msg="boom"), lay)
+        with pytest.raises(OSError, match="503"):
+            ew.emit(e)
+        with pytest.raises(Rejected):
+            ew.emit(e)
+    finally:
+        server.shutdown()

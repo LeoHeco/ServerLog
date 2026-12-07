@@ -18,19 +18,20 @@ type LevelDef struct {
 
 // Config is what Init takes: the keys of a config file. Zero values mean the default.
 type Config struct {
-	App       string
-	Env       string
-	Instance  string
-	Compat    Compat
-	Level     Level
-	Filter    string
-	FilterEnv string
-	Levels    map[string]LevelDef
-	Process   []Processor
-	Redact    []string
-	Sinks     []Sink
-	Alarms    map[string]Alarm
-	Watch     time.Duration
+	App         string
+	Env         string
+	Instance    string
+	Compat      Compat
+	Level       Level
+	Filter      string
+	FilterEnv   string
+	Levels      map[string]LevelDef
+	Process     []Processor
+	Redact      []string
+	Sinks       []Sink
+	Alarms      map[string]Alarm
+	Watch       time.Duration
+	EchoWingURL string
 }
 
 type plan struct {
@@ -48,7 +49,7 @@ var started atomic.Bool
 func zeroConfig(c *Config) bool {
 	return c.App == "" && c.Env == "" && c.Instance == "" && c.Compat == "" && c.Level == 0 && c.Filter == "" &&
 		c.FilterEnv == "" && c.Levels == nil && c.Process == nil && c.Redact == nil && c.Sinks == nil &&
-		c.Alarms == nil && c.Watch == 0
+		c.Alarms == nil && c.Watch == 0 && c.EchoWingURL == ""
 }
 
 // Init starts serlog once. A zero Config reads the file SERLOG_CONFIG names, or the first of serlog.yaml,
@@ -188,13 +189,16 @@ func makePlan(cfg Config, alongside []*live) (*plan, error) {
 			named[n] = a
 		}
 	}
-	sinks := cfg.Sinks
+	sinks := slices.Clone(cfg.Sinks)
 	if len(sinks) == 0 {
 		c, err := console()
 		if err != nil {
 			return nil, err
 		}
 		sinks = []Sink{c}
+	}
+	if cfg.EchoWingURL != "" {
+		sinks = append(sinks, &EchoWing{URL: cfg.EchoWingURL})
 	}
 	ls, err := prepare(sinks, alongside, named)
 	if err != nil {

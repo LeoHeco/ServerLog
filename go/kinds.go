@@ -16,7 +16,19 @@ var (
 		"loki": func(o *Options) (Sink, error) {
 			return &Loki{URL: o.Need("url"), Labels: o.Table("labels"), Timeout: o.Duration("timeout"), Connect: o.Bool("connect")}, nil
 		},
-		"mail":   mailKind,
+		"mail": mailKind,
+		"echowing": func(o *Options) (Sink, error) {
+			return &EchoWing{
+				URL:      o.Need("url"),
+				UserID:   o.String("user_id"),
+				AppID:    o.String("app_id"),
+				Channels: o.Strings("channels"),
+				To:       o.Strings("to"),
+				Urgency:  o.String("urgency"),
+				Timeout:  o.Duration("timeout"),
+				Connect:  o.Bool("connect"),
+			}, nil
+		},
 		"memory": func(o *Options) (Sink, error) { return &Memory{Size: o.Int("size")}, nil },
 	}
 	stepKinds = map[string]func(*Options) (Processor, error){

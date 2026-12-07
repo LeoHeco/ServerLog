@@ -7,6 +7,8 @@ import { Dedupe, Exclude, Fields, Limit, Match, Redact, Sample, Sanitise, type S
 import type { Sink } from "../sink.ts";
 import {
   Console,
+  EchoWing,
+  type EchoWingOptions,
   File,
   type FileOptions,
   Loki,
@@ -54,6 +56,13 @@ const sinks = new Map<string, Kind<Sink>>([
     {
       make: (o) => new Mail(o as unknown as MailOptions),
       keys: keys("host", "to", "port", "security", "user", "pass", "password", "from", "sender", "timeout", "connect"),
+    },
+  ],
+  [
+    "echowing",
+    {
+      make: (o) => new EchoWing(o as unknown as EchoWingOptions),
+      keys: keys("url", "userId", "appId", "channels", "to", "urgency", "timeout", "connect"),
     },
   ],
   ["memory", { make: (o) => new Memory(o), keys: keys("size") }],

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { ConfigError, Entry, File, Level, Loki, Mail, Pattern, Rejected, record } from "../src/index.ts";
+import { ConfigError, EchoWing, Entry, File, Level, Loki, Mail, Pattern, Rejected, record } from "../src/index.ts";
 import { PAGE } from "../src/page.ts";
 
 const MSG = new Pattern("{msg}");
@@ -270,4 +270,59 @@ test("mail refuses to start without addresses", async () => {
 
 test("the mail template matches the spec", () => {
   assert.equal(PAGE, readFileSync(new URL("../../spec/mail.html", import.meta.url), "utf8"));
+});
+
+test("echowing sends batch and checks ready", async () => {
+  const seen: { method: string | undefined; path: string | undefined; headers: IncomingHttpHeaders; body: string }[] =
+    [];
+  const answers: number[] = [];
+  const server = http((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => {
+      seen.push({
+        method: req.method,
+        path: req.url,
+        headers: req.headers,
+        body: Buffer.concat(chunks).toString("utf8"),
+      });
+      res.statusCode = answers.shift() ?? 200;
+      res.end();
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    const port = (server.address() as { port: number }).port;
+    const ew = new EchoWing({
+      url: `http://127.0.0.1:${port}/api/v1/notify`,
+      userId: "ops",
+      appId: "demo",
+      channels: ["mail", "qq"],
+      connect: true,
+    });
+    await ew.ready();
+    assert.deepEqual([seen.at(-1)?.method, seen.at(-1)?.path], ["GET", "/health"]);
+    assert.ok(!ew.enabled(Level.WARN));
+    assert.ok(ew.enabled(Level.ERROR));
+    assert.ok(ew.enabled(Level.FATAL));
+    const lay = new Pattern("{level} {msg}");
+    await ew.emitBatch([
+      new Entry(record(Level.ERROR, "sync", "disk full"), lay),
+      new Entry(record(Level.FATAL, "sync", "mirror stalled"), lay),
+    ]);
+    const last = seen.at(-1);
+    assert.equal(last?.path, "/api/v1/notify");
+    assert.equal(last?.headers["x-userid"], "ops");
+    assert.equal(last?.headers["x-appid"], "demo");
+    const parsed = JSON.parse(last?.body ?? "{}");
+    assert.equal(parsed.urgency, "urgent");
+    assert.deepEqual(parsed.channels, ["mail", "qq"]);
+    assert.ok(String(parsed.content).includes("ERROR disk full"));
+    answers.push(503, 400);
+    const e = new Entry(record(Level.ERROR, "t", "boom"), lay);
+    await assert.rejects(ew.emit(e), /503/);
+    await assert.rejects(ew.emit(e), Rejected);
+  } finally {
+    await new Promise<void>((r) => server.close(() => r()));
+  }
 });

@@ -26,6 +26,8 @@ pub struct Builder {
     slots: Vec<Slot>,
     alarm: Option<Arc<dyn Alarm>>,
     pub(crate) named: Vec<(String, Arc<dyn Alarm>)>,
+    #[cfg(feature = "echowing")]
+    echowing_url: Option<String>,
     #[cfg(feature = "config")]
     pub(crate) watch: Option<std::time::Duration>,
 }
@@ -54,6 +56,8 @@ pub fn builder() -> Builder {
         slots: Vec::new(),
         alarm: None,
         named: Vec::new(),
+        #[cfg(feature = "echowing")]
+        echowing_url: None,
         #[cfg(feature = "config")]
         watch: None,
     }
@@ -195,6 +199,13 @@ impl Builder {
         self
     }
 
+    /// Appends an [`EchoWing`](crate::sinks::EchoWing) alert sink for `error` and above.
+    #[cfg(feature = "echowing")]
+    pub fn echowing_url(mut self, url: impl Into<String>) -> Self {
+        self.echowing_url = Some(url.into());
+        self
+    }
+
     /// Replaces the default alarm, standard error unless set.
     pub fn alarm(mut self, alarm: impl Alarm + 'static) -> Self {
         self.alarm = Some(Arc::new(alarm));
@@ -241,6 +252,10 @@ impl Builder {
             let format = std::env::var("SERLOG_FORMAT").ok();
             self.slots
                 .push(console(format.as_deref().filter(|f| !f.is_empty()))?);
+        }
+        #[cfg(feature = "echowing")]
+        if let Some(url) = self.echowing_url.take() {
+            self.slots.push(crate::sinks::EchoWing::new(url).into());
         }
         let live = hub::prepare(std::mem::take(&mut self.slots), alongside)?;
         let known = hub::known(&live);

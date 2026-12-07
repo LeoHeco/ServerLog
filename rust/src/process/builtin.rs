@@ -69,7 +69,7 @@ impl Redact {
     }
 
     fn hit(&self, path: &mut Vec<String>, v: Value<'_>) -> bool {
-        let key = path.last().map(String::as_str).unwrap_or_default();
+        let key = path.last().map_or_default(String::as_str);
         if self.keys.iter().any(|k| k == key) || self.paths.iter().any(|p| p == path) {
             return true;
         }
@@ -88,7 +88,7 @@ impl Redact {
     }
 
     fn scrub(&self, path: &mut Vec<String>, v: &mut Val) {
-        let key = path.last().map(String::as_str).unwrap_or_default();
+        let key = path.last().map_or_default(String::as_str);
         if self.keys.iter().any(|k| k == key) || self.paths.iter().any(|p| p == path) {
             *v = Val::Str(self.mask.clone());
             return;

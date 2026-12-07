@@ -37,7 +37,7 @@ func FormatOf(path string) Format {
 }
 
 var topKeys = []string{"app", "env", "instance", "compat", "level", "filter", "filter_env", "levels", "process",
-	"redact", "sinks", "alarms", "watch"}
+	"redact", "sinks", "alarms", "watch", "echowing_url"}
 
 var slotKeys = []string{"name", "level", "filter", "process", "layout", "format", "pattern", "schema", "keys",
 	"levels", "nest", "colour", "colours", "alarm_only", "on_fail", "queue", "batch", "wait", "full", "retries", "probe"}
@@ -338,6 +338,7 @@ func Parse(t map[string]any) (Config, error) {
 		return ""
 	}
 	c.App, c.Env, c.Instance, c.Filter, c.FilterEnv = str("app"), str("env"), str("instance"), str("filter"), str("filter_env")
+	c.EchoWingURL = str("echowing_url")
 	c.Compat = Compat(str("compat"))
 	if v, ok := t["level"]; ok {
 		l, err := levelOf(v)

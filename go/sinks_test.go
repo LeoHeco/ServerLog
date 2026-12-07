@@ -393,3 +393,68 @@ func TestTheMailTemplateMatchesTheSpec(t *testing.T) {
 		t.Fatal("mail.html differs from spec/mail.html", err)
 	}
 }
+
+func TestEchoWingSendsBatchAndChecksReady(t *testing.T) {
+	var gotBody map[string]any
+	var gotUser, gotApp string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/health":
+			w.WriteHeader(http.StatusOK)
+		case "/api/v1/notify":
+			gotUser = r.Header.Get("X-USERID")
+			gotApp = r.Header.Get("X-APPID")
+			b, _ := io.ReadAll(r.Body)
+			_ = json.Unmarshal(b, &gotBody)
+			w.WriteHeader(http.StatusOK)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	ew := &EchoWing{
+		URL:      srv.URL + "/api/v1/notify",
+		UserID:   "ops",
+		AppID:    "demo",
+		Channels: []string{"mail", "qq"},
+		Connect:  true,
+	}
+	if err := ew.Ready(); err != nil {
+		t.Fatal(err)
+	}
+	if ew.Enabled(LevelWarn, "x") || !ew.Enabled(LevelError, "x") || !ew.Enabled(LevelFatal, "x") {
+		t.Fatal("enabled")
+	}
+	lay := MustPattern("{level} {msg}")
+	if err := ew.EmitBatch([]*Entry{
+		NewEntry(NewRecord(LevelError, "sync", "disk full"), lay),
+		NewEntry(NewRecord(LevelFatal, "sync", "mirror stalled"), lay),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if gotUser != "ops" || gotApp != "demo" {
+		t.Fatalf("headers: user=%q app=%q", gotUser, gotApp)
+	}
+	if gotBody["urgency"] != "urgent" {
+		t.Fatalf("urgency=%v", gotBody["urgency"])
+	}
+	if !strings.Contains(gotBody["content"].(string), "ERROR disk full") {
+		t.Fatalf("content=%v", gotBody["content"])
+	}
+}
+
+func TestEchoWingTellsRetryableAnswersFromRefusals(t *testing.T) {
+	var status int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(status) }))
+	defer srv.Close()
+	ew := &EchoWing{URL: srv.URL}
+	e := NewEntry(NewRecord(LevelError, "t", "boom"), msgLayout)
+	for status = range map[int]bool{400: true, 404: true, 429: false, 503: false} {
+		want := status >= 400 && status < 500 && status != 429
+		err := ew.Emit(e)
+		if errors.Is(err, ErrRejected) != want {
+			t.Fatalf("%d: %v", status, err)
+		}
+	}
+}

@@ -107,6 +107,8 @@ fn builtin() -> Kinds {
     sink("file", Box::new(file));
     #[cfg(feature = "loki")]
     sink("loki", Box::new(loki));
+    #[cfg(feature = "echowing")]
+    sink("echowing", Box::new(echowing));
     #[cfg(feature = "mail")]
     sink("mail", Box::new(mail));
     sink("memory", Box::new(memory));
@@ -197,6 +199,33 @@ fn loki(o: &mut Opts) -> Result<Box<dyn Sink>> {
         l = l.connect();
     }
     Ok(Box::new(l))
+}
+
+#[cfg(feature = "echowing")]
+fn echowing(o: &mut Opts) -> Result<Box<dyn Sink>> {
+    let mut ew = crate::sinks::EchoWing::new(o.need("url")?);
+    if let Some(u) = o.str("user_id")? {
+        ew = ew.user_id(u);
+    }
+    if let Some(a) = o.str("app_id")? {
+        ew = ew.app_id(a);
+    }
+    for ch in o.strs("channels")? {
+        ew = ew.channel(ch);
+    }
+    for addr in o.strs("to")? {
+        ew = ew.to(addr);
+    }
+    if let Some(u) = o.str("urgency")? {
+        ew = ew.urgency(u);
+    }
+    if let Some(t) = o.duration("timeout")? {
+        ew = ew.timeout(t);
+    }
+    if o.bool("connect")? == Some(true) {
+        ew = ew.connect();
+    }
+    Ok(Box::new(ew))
 }
 
 #[cfg(feature = "mail")]
